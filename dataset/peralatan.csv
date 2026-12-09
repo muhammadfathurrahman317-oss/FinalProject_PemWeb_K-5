@@ -1,0 +1,17 @@
+kodeAlat,nama,kodeKategori,stokTotal,stokRusak,satuan,lokasiGudang
+ALT-001,Proyektor Laser 6000 Lumens,KAT-AV,6,0,unit,Gudang BMA A1
+ALT-002,Sound System Portable 1000W,KAT-AV,5,0,set,Gudang BMA A1
+ALT-003,Mikrofon Wireless Dual Channel,KAT-AV,14,1,set,Gudang BMA A2
+ALT-004,Layar Proyeksi Tripod 100 Inch,KAT-AV,8,0,unit,Gudang BMA A2
+ALT-005,Kamera Dokumentasi Mirrorless 4K,KAT-AV,4,0,unit,Gudang BMA A2
+ALT-006,Kursi Lipat Stainless,KAT-FRN,200,4,unit,Gudang BMA B1
+ALT-007,Kursi Sofa VIP,KAT-FRN,16,0,unit,Gudang BMA B1
+ALT-008,Meja Registrasi Lipat 180cm,KAT-FRN,30,1,unit,Gudang BMA B2
+ALT-009,Podium Akrilik Kampus,KAT-FRN,6,0,unit,Gudang BMA B2
+ALT-010,Tenda Sarnafil 3x3 Meter,KAT-TND,10,0,unit,Gudang BMA C1
+ALT-011,Kipas Angin Misty Fan,KAT-TND,8,1,unit,Gudang BMA C1
+ALT-012,Genset Silent 5000W,KAT-TND,3,0,unit,Gudang BMA C2
+ALT-013,LED Videotron Portable 3x2m,KAT-PGG,2,0,set,Gudang BMA D1
+ALT-014,Lighting Par LED Stage Set,KAT-PGG,6,0,set,Gudang BMA D1
+ALT-015,Kabel Roll Industri 50m,KAT-ITK,20,1,unit,Gudang BMA E1
+ALT-016,Kabel HDMI Fiber 20m,KAT-ITK,12,0,unit,Gudang BMA E1
