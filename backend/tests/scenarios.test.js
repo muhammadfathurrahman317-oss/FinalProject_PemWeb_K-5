@@ -262,7 +262,79 @@ async function runTests() {
       `   [PASS] Dashboard 100% cocok dengan seluruh ${allRecords.length} data (${pagesAll} halaman) & data terfilter Auditorium (${filteredRecords.length} data).\n`
     );
 
-    console.log("=== SEMUA 3 SKENARIO UJI BERHASIL LULUS (100% PASS) ===");
+    // -------------------------------------------------------------------------
+    // SKENARIO 4: Kalender Ketersediaan & Panel Admin Approval
+    // -------------------------------------------------------------------------
+    console.log("4) Menguji Skenario 4: Logika Kalender (Approved tampil, Pending & Rejected tidak tampil)...");
+    const calCreateApprove = await api("/peminjaman", {
+      method: "POST",
+      body: JSON.stringify({
+        namaKegiatan: "Uji Kalender Disetujui",
+        organisasiPemohon: "Unit Uji Kalender",
+        penanggungJawab: "Admin Uji",
+        kontak: "081299990001",
+        ruanganId: aulaPusat.id,
+        jumlahPeserta: 120,
+        waktuMulai: "2027-03-10T08:00:00+07:00",
+        waktuSelesai: "2027-03-10T12:00:00+07:00",
+        items: [],
+      }),
+    });
+    assert.equal(calCreateApprove.status, 201);
+    const calApproveId = calCreateApprove.body.data.id;
+    createdIds.push(calApproveId);
+
+    const calCreateReject = await api("/peminjaman", {
+      method: "POST",
+      body: JSON.stringify({
+        namaKegiatan: "Uji Kalender Ditolak",
+        organisasiPemohon: "Unit Uji Kalender",
+        penanggungJawab: "Admin Uji",
+        kontak: "081299990002",
+        ruanganId: aulaPusat.id,
+        jumlahPeserta: 90,
+        waktuMulai: "2027-03-11T08:00:00+07:00",
+        waktuSelesai: "2027-03-11T12:00:00+07:00",
+        items: [],
+      }),
+    });
+    assert.equal(calCreateReject.status, 201);
+    const calRejectId = calCreateReject.body.data.id;
+    createdIds.push(calRejectId);
+
+    // Sebelum disetujui (status Pending/DIAJUKAN): keduanya TIDAK boleh muncul di kalender
+    const calBefore = await api("/peminjaman/kalender?startDate=2027-03-01&endDate=2027-03-31");
+    assert.equal(calBefore.status, 200);
+    assert.equal(calBefore.body.data.some((e) => e.id === calApproveId), false, "Pending tidak boleh tampil di kalender");
+    assert.equal(calBefore.body.data.some((e) => e.id === calRejectId), false, "Pending tidak boleh tampil di kalender");
+
+    // Setujui satu, Tolak satu
+    const doApprove = await api(`/peminjaman/${calApproveId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ aktor: "Admin BMA" }),
+    });
+    assert.equal(doApprove.status, 200);
+
+    const doReject = await api(`/peminjaman/${calRejectId}/reject`, {
+      method: "POST",
+      body: JSON.stringify({ catatanAdmin: "Ditolak untuk uji arsip admin", aktor: "Admin BMA" }),
+    });
+    assert.equal(doReject.status, 200);
+
+    // Setelah diproses: yang Approved OTOMATIS muncul di kalender; yang Rejected TIDAK BOLEH muncul
+    const calAfter = await api("/peminjaman/kalender?startDate=2027-03-01&endDate=2027-03-31");
+    assert.equal(calAfter.status, 200);
+    assert.equal(calAfter.body.data.some((e) => e.id === calApproveId), true, "Disetujui wajib tampil di kalender");
+    assert.equal(calAfter.body.data.some((e) => e.id === calRejectId), false, "Ditolak tidak boleh tampil di kalender");
+
+    // Tetapi yang Ditolak tetap tercatat di Panel Admin sebagai arsip
+    const adminList = await api("/peminjaman?status=DITOLAK&includeConflicts=true&limit=50");
+    assert.equal(adminList.status, 200);
+    assert.equal(adminList.body.data.some((e) => e.id === calRejectId), true, "Ditolak wajib tetap tersimpan di arsip Admin");
+
+    console.log("   [PASS] Kalender hanya menampilkan Disetujui/Berlangsung; Pending & Ditolak tetap tersembunyi (arsip Admin).\n");
+
+    console.log("=== SEMUA 4 SKENARIO UJI BERHASIL LULUS (100% PASS) ===");
   } finally {
     // Bersihkan record uji agar database kembali persis seperti hasil seed awal
     if (createdIds.length > 0) {

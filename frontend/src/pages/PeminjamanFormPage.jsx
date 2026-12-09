@@ -1,30 +1,45 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { apiFetch } from "../api/client.js";
 import { ErrorAlert } from "../components/ErrorAlert.jsx";
 import { LoadingState } from "../components/LoadingState.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
-import { TIPE_RUANGAN_LABEL, toDatetimeLocalValue } from "../utils/format.js";
+import { TIPE_RUANGAN_LABEL, toLocalDateKey } from "../utils/format.js";
 
-const DEFAULT_FORM = {
-  namaKegiatan: "",
-  organisasiPemohon: "",
-  penanggungJawab: "",
-  kontak: "",
-  ruanganId: "",
-  jumlahPeserta: 50,
-  waktuMulai: "2026-12-22T08:00",
-  waktuSelesai: "2026-12-22T14:00",
-  catatanAdmin: "",
-};
+function extractTimeHHMM(isoString, fallback) {
+  if (!isoString) return fallback;
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return fallback;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export function PeminjamanFormPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
 
+  const initialDateParam = searchParams.get("tanggal");
+  const defaultDate =
+    initialDateParam && /^\d{4}-\d{2}-\d{2}$/.test(initialDateParam)
+      ? initialDateParam
+      : toLocalDateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
+
   const [options, setOptions] = useState(null);
-  const [form, setForm] = useState(DEFAULT_FORM);
+  const [form, setForm] = useState({
+    namaKegiatan: "",
+    organisasiPemohon: "",
+    penanggungJawab: "",
+    kontak: "",
+    ruanganId: "",
+    jumlahPeserta: 50,
+    tanggalMulai: defaultDate,
+    jamMulai: "08:00",
+    tanggalSelesai: defaultDate,
+    jamSelesai: "14:00",
+    catatanAdmin: "",
+  });
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -49,8 +64,10 @@ export function PeminjamanFormPage() {
             kontak: d.kontak || "",
             ruanganId: d.ruanganId ? String(d.ruanganId) : "",
             jumlahPeserta: d.jumlahPeserta || 1,
-            waktuMulai: toDatetimeLocalValue(d.waktuMulai),
-            waktuSelesai: toDatetimeLocalValue(d.waktuSelesai),
+            tanggalMulai: toLocalDateKey(d.waktuMulai),
+            jamMulai: extractTimeHHMM(d.waktuMulai, "08:00"),
+            tanggalSelesai: toLocalDateKey(d.waktuSelesai),
+            jamSelesai: extractTimeHHMM(d.waktuSelesai, "14:00"),
             catatanAdmin: d.catatanAdmin || "",
           });
           setItems(
@@ -100,6 +117,9 @@ export function PeminjamanFormPage() {
     setErrorDetails(null);
 
     try {
+      const startIso = new Date(`${form.tanggalMulai}T${form.jamMulai}:00`).toISOString();
+      const endIso = new Date(`${form.tanggalSelesai}T${form.jamSelesai}:00`).toISOString();
+
       const payload = {
         namaKegiatan: form.namaKegiatan,
         organisasiPemohon: form.organisasiPemohon,
@@ -107,8 +127,8 @@ export function PeminjamanFormPage() {
         kontak: form.kontak,
         ruanganId: form.ruanganId ? Number(form.ruanganId) : null,
         jumlahPeserta: Number(form.jumlahPeserta),
-        waktuMulai: form.waktuMulai ? new Date(form.waktuMulai).toISOString() : "",
-        waktuSelesai: form.waktuSelesai ? new Date(form.waktuSelesai).toISOString() : "",
+        waktuMulai: startIso,
+        waktuSelesai: endIso,
         catatanAdmin: form.catatanAdmin || null,
         items: items
           .filter((row) => row.peralatanId)
@@ -137,23 +157,32 @@ export function PeminjamanFormPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {isEdit ? "Edit Pengajuan Peminjaman" : "Ajukan Peminjaman Ruangan & Sarpras"}
+            {isEdit ? "Edit Pengajuan Peminjaman" : "Form Pengajuan Peminjaman Aset & Ruangan"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Pilih ruangan (Aula/Auditorium/Ruang Sidang), peralatan pendukung, atau keduanya dalam
-            satu permohonan.
+            Isi data peminjam, pilihan ruangan (Aula/Auditorium) atau aset, tanggal, jam mulai &
+            selesai, serta keperluan kegiatan.
           </p>
         </div>
         <Link
-          to={isEdit ? `/peminjaman/${id}` : "/peminjaman"}
+          to={isEdit ? `/peminjaman/${id}` : "/kalender"}
           className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           ← Kembali
         </Link>
       </div>
+
+      {!isEdit && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <strong>Info Status Awal:</strong> Setiap pengajuan baru otomatis tersimpan ke database
+          dengan status awal <span className="font-bold">Pending (Diajukan)</span>. Jadwal akan
+          otomatis muncul di <strong>Kalender Ketersediaan</strong> setelah disetujui oleh Admin
+          BMA.
+        </div>
+      )}
 
       <ErrorAlert
         message={error}
@@ -165,13 +194,43 @@ export function PeminjamanFormPage() {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Identitas Kegiatan */}
+        {/* 1. Data Peminjam, Keperluan & Jadwal */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-          <h2 className="text-base font-bold text-slate-900">1. Informasi Kegiatan & Pemohon</h2>
+          <h2 className="text-base font-bold text-slate-900">
+            1. Data Peminjam, Keperluan & Jadwal
+          </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Nama Peminjam (Penanggung Jawab) <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={form.penanggungJawab}
+                onChange={(e) => setForm((f) => ({ ...f, penanggungJawab: e.target.value }))}
+                placeholder="Nama lengkap peminjam"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Instansi / Unit Kerja / Ormawa <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={form.organisasiPemohon}
+                onChange={(e) => setForm((f) => ({ ...f, organisasiPemohon: e.target.value }))}
+                placeholder="Contoh: Himpunan Mahasiswa TI / BEM / Fakultas"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
-                Nama Kegiatan <span className="text-rose-600">*</span>
+                Keperluan / Nama Kegiatan <span className="text-rose-600">*</span>
               </label>
               <input
                 type="text"
@@ -179,34 +238,6 @@ export function PeminjamanFormPage() {
                 value={form.namaKegiatan}
                 onChange={(e) => setForm((f) => ({ ...f, namaKegiatan: e.target.value }))}
                 placeholder="Contoh: Seminar Nasional Teknologi Informasi 2026"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Unit Kerja / Ormawa Pemohon <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={form.organisasiPemohon}
-                onChange={(e) => setForm((f) => ({ ...f, organisasiPemohon: e.target.value }))}
-                placeholder="Contoh: Himpunan Mahasiswa TI / Departemen..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Penanggung Jawab <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={form.penanggungJawab}
-                onChange={(e) => setForm((f) => ({ ...f, penanggungJawab: e.target.value }))}
-                placeholder="Nama lengkap penanggung jawab"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
@@ -241,36 +272,69 @@ export function PeminjamanFormPage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Waktu Mulai <span className="text-rose-600">*</span>
+                Tanggal Mulai <span className="text-rose-600">*</span>
               </label>
               <input
-                type="datetime-local"
+                type="date"
                 required
-                value={form.waktuMulai}
-                onChange={(e) => setForm((f) => ({ ...f, waktuMulai: e.target.value }))}
+                value={form.tanggalMulai}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setForm((f) => ({
+                    ...f,
+                    tanggalMulai: val,
+                    tanggalSelesai: f.tanggalSelesai < val ? val : f.tanggalSelesai,
+                  }));
+                }}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Waktu Selesai <span className="text-rose-600">*</span>
+                Jam Mulai <span className="text-rose-600">*</span>
               </label>
               <input
-                type="datetime-local"
+                type="time"
                 required
-                value={form.waktuSelesai}
-                onChange={(e) => setForm((f) => ({ ...f, waktuSelesai: e.target.value }))}
+                value={form.jamMulai}
+                onChange={(e) => setForm((f) => ({ ...f, jamMulai: e.target.value }))}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Tanggal Selesai <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="date"
+                required
+                value={form.tanggalSelesai}
+                onChange={(e) => setForm((f) => ({ ...f, tanggalSelesai: e.target.value }))}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Jam Selesai <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="time"
+                required
+                value={form.jamSelesai}
+                onChange={(e) => setForm((f) => ({ ...f, jamSelesai: e.target.value }))}
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
           </div>
         </section>
 
-        {/* Pilihan Ruangan (Opsional) */}
+        {/* 2. Pilihan Ruangan (Opsional) */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
           <h2 className="text-base font-bold text-slate-900">
-            2. Ruangan Kampus (Aula / Auditorium / Ruang Sidang)
+            2. Pilihan Ruangan Kampus (Aula / Auditorium / Ruang Sidang)
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             Pilihan ruangan diambil dari API backend. Biarkan kosong jika hanya meminjam peralatan
@@ -333,12 +397,12 @@ export function PeminjamanFormPage() {
           )}
         </section>
 
-        {/* Daftar Peralatan Pendukung (Induk - Detail) */}
+        {/* 3. Pilihan Peralatan Sarpras */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                3. Peralatan Pendukung / Sarpras (Opsional jika memilih ruangan)
+                3. Pilihan Aset / Peralatan Sarpras (Opsional jika memilih ruangan)
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 Satu pengajuan dapat memuat beberapa jenis peralatan dengan jumlah berbeda.
@@ -415,9 +479,8 @@ export function PeminjamanFormPage() {
                     {alatInfo && Number(row.jumlahPinjam) > alatInfo.stokTersedia && (
                       <p className="text-xs text-amber-800 sm:col-span-12">
                         Catatan stok: Diminta {row.jumlahPinjam}, stok tersedia saat ini{" "}
-                        {alatInfo.stokTersedia} {alatInfo.satuan}. Pengajuan tetap bisa diajukan,
-                        namun persetujuan akan gagal & rollback jika stok belum mencukupi saat
-                        diverifikasi.
+                        {alatInfo.stokTersedia} {alatInfo.satuan}. Persetujuan admin akan gagal &
+                        rollback jika stok belum mencukupi saat diverifikasi.
                       </p>
                     )}
                   </div>
@@ -429,7 +492,7 @@ export function PeminjamanFormPage() {
 
         <div className="flex justify-end gap-3">
           <Link
-            to={isEdit ? `/peminjaman/${id}` : "/peminjaman"}
+            to={isEdit ? `/peminjaman/${id}` : "/kalender"}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             Batal
@@ -443,7 +506,7 @@ export function PeminjamanFormPage() {
               ? "Menyimpan..."
               : isEdit
                 ? "Simpan Perubahan"
-                : "Kirim Pengajuan Peminjaman"}
+                : "Kirim Pengajuan (Status Pending)"}
           </button>
         </div>
       </form>

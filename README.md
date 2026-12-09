@@ -139,8 +139,8 @@ Folder [`dataset/`](./dataset) berisi 7 file CSV realistis konteks Biro Manajeme
 - `ruangan.csv` (8 ruangan: Auditorium Utama, Aula Gedung Pusat, Auditorium Fakultas Teknologi, Aula Student Center, Ruang Sidang Senat, Teater A/B, dan Aula Serbaguna Timur berstatus `PERAWATAN`)
 - `ruangan_fasilitas.csv` (42 relasi M:N ruangan–fasilitas)
 - `peralatan.csv` (16 jenis peralatan sarpras)
-- `peminjaman.csv` (30 transaksi lintas semua 6 status & 3+ halaman pagination)
-- `detail_peminjaman.csv` (64 baris rincian peralatan)
+- `peminjaman.csv` (36 transaksi lintas semua 6 status dari November 2026 hingga Februari 2027 untuk kalender beberapa bulan ke depan & 3+ halaman pagination)
+- `detail_peminjaman.csv` (73 baris rincian peralatan)
 
 ---
 
@@ -168,7 +168,8 @@ Folder [`dataset/`](./dataset) berisi 7 file CSV realistis konteks Biro Manajeme
 | `GET` | `/api/health` | Status server API |
 | `GET` | `/api/options` | Opsi dropdown (ruangan, peralatan, kategori, fasilitas, status, tipe) |
 | `GET` | `/api/dashboard` | Rekap monitoring lintas seluruh halaman (mendukung filter yang sama dengan daftar) |
-| `GET / POST` | `/api/peminjaman` | Daftar (`search`, `status`, `ruanganId`, `tipePeminjaman`, `tanggalDari`, `tanggalSampai`, `sortBy`, `sortOrder`, `page`, `limit`) & buat baru |
+| `GET` | `/api/peminjaman/kalender` | Jadwal kalender ketersediaan harian (**hanya** `DISETUJUI` & `BERLANGSUNG`; `Pending`/`Ditolak`/`Dibatalkan` tidak ditampilkan) |
+| `GET / POST` | `/api/peminjaman` | Daftar (`search`, `status`, `ruanganId`, `tipePeminjaman`, `tanggalDari`, `tanggalSampai`, `includeConflicts=true`, `sortBy`, `sortOrder`, `page`, `limit`) & buat baru |
 | `GET / PUT / DELETE` | `/api/peminjaman/:id` | Detail + pratinjau konflik ruangan, ubah (`DIAJUKAN`), hapus (`DIAJUKAN`) |
 | `POST` | `/api/peminjaman/:id/approve` | Setujui pengajuan (transaksi atomik + cek bentrok + potong stok + log) |
 | `POST` | `/api/peminjaman/:id/reject` | Tolak pengajuan (wajib alasan + log) |

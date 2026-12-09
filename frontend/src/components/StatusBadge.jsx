@@ -1,17 +1,17 @@
 import { STATUS_LABEL } from "../utils/format.js";
 
 const PEMINJAMAN_STYLES = {
-  DIAJUKAN: "bg-amber-50 text-amber-800 ring-amber-600/20",
-  DISETUJUI: "bg-blue-50 text-blue-800 ring-blue-600/20",
-  BERLANGSUNG: "bg-indigo-50 text-indigo-800 ring-indigo-600/20",
-  SELESAI: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  DITOLAK: "bg-rose-50 text-rose-800 ring-rose-600/20",
-  DIBATALKAN: "bg-slate-100 text-slate-700 ring-slate-500/20",
+  DIAJUKAN: "bg-amber-100 text-amber-900 ring-amber-600/30",
+  DISETUJUI: "bg-emerald-100 text-emerald-900 ring-emerald-600/30",
+  BERLANGSUNG: "bg-indigo-100 text-indigo-900 ring-indigo-600/30",
+  SELESAI: "bg-teal-100 text-teal-900 ring-teal-600/30",
+  DITOLAK: "bg-rose-100 text-rose-900 ring-rose-600/30",
+  DIBATALKAN: "bg-slate-100 text-slate-700 ring-slate-500/30",
 };
 
 const RUANGAN_STYLES = {
-  TERSEDIA: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  PERAWATAN: "bg-rose-50 text-rose-800 ring-rose-600/20",
+  TERSEDIA: "bg-emerald-100 text-emerald-900 ring-emerald-600/30",
+  PERAWATAN: "bg-rose-100 text-rose-900 ring-rose-600/30",
 };
 
 export function StatusBadge({ status, type = "peminjaman" }) {

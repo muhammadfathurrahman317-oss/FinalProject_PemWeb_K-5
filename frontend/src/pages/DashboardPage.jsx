@@ -13,9 +13,9 @@ import {
 
 const STATUS_BAR_COLORS = {
   DIAJUKAN: "bg-amber-500",
-  DISETUJUI: "bg-blue-600",
+  DISETUJUI: "bg-emerald-600",
   BERLANGSUNG: "bg-indigo-600",
-  SELESAI: "bg-emerald-600",
+  SELESAI: "bg-teal-600",
   DITOLAK: "bg-rose-500",
   DIBATALKAN: "bg-slate-400",
 };

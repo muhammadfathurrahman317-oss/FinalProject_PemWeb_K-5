@@ -1,19 +1,21 @@
 import { NavLink, Outlet } from "react-router-dom";
 
 const NAV_ITEMS = [
+  { to: "/kalender", label: "Kalender" },
+  { to: "/admin", label: "Panel Admin" },
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/peminjaman", label: "Daftar Peminjaman" },
-  { to: "/peminjaman/baru", label: "+ Ajukan Peminjaman" },
-  { to: "/ruangan", label: "Ruangan & Fasilitas" },
-  { to: "/peralatan", label: "Peralatan & Kategori" },
+  { to: "/peminjaman", label: "Daftar" },
+  { to: "/peminjaman/baru", label: "+ Ajukan" },
+  { to: "/ruangan", label: "Ruangan" },
+  { to: "/peralatan", label: "Peralatan" },
 ];
 
 export function Layout() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <NavLink to="/kalender" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-900 text-sm font-bold text-white shadow-xs">
               BMA
             </div>
@@ -22,12 +24,12 @@ export function Layout() {
                 Biro Manajemen Aset Kampus
               </p>
               <p className="text-xs text-slate-500">
-                Sistem Peminjaman Ruangan (Aula/Auditorium) & Sarpras
+                Kalender Penjadwalan Ruangan & Peminjaman Sarpras
               </p>
             </div>
-          </div>
+          </NavLink>
 
-          <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1.5">
+          <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -38,8 +40,10 @@ export function Layout() {
                     isActive
                       ? "bg-blue-700 text-white shadow-xs"
                       : item.to === "/peminjaman/baru"
-                        ? "border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                        : item.to === "/admin"
+                          ? "border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`
                 }
               >
