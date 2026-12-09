@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bma_campus_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bma_user
+      POSTGRES_PASSWORD: bma_password
+      POSTGRES_DB: bma_campus_assets
+    ports:
+      - "5432:5432"
+    volumes:
+      - bma_pgdata:/var/lib/postgresql/data
+
+volumes:
+  bma_pgdata:
