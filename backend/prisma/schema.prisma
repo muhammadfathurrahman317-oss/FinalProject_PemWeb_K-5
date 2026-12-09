@@ -1,0 +1,163 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum TipeRuangan {
+  AULA
+  AUDITORIUM
+  RUANG_SIDANG
+  SEMINAR
+}
+
+enum StatusRuangan {
+  TERSEDIA
+  PERAWATAN
+}
+
+enum StatusPeminjaman {
+  DIAJUKAN
+  DISETUJUI
+  BERLANGSUNG
+  SELESAI
+  DITOLAK
+  DIBATALKAN
+}
+
+model KategoriAset {
+  id         Int         @id @default(autoincrement())
+  kode       String      @unique
+  nama       String      @unique
+  deskripsi  String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  peralatans Peralatan[]
+
+  @@map("kategori_aset")
+}
+
+model Peralatan {
+  id                Int                @id @default(autoincrement())
+  kodeAlat          String             @unique
+  nama              String
+  kategoriId        Int
+  kategori          KategoriAset       @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
+  stokTotal         Int                @default(0)
+  stokTersedia      Int                @default(0)
+  stokRusak         Int                @default(0)
+  satuan            String             @default("unit")
+  lokasiGudang      String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  detailPeminjamans DetailPeminjaman[]
+
+  @@index([kategoriId])
+  @@map("peralatan")
+}
+
+model Ruangan {
+  id                Int                @id @default(autoincrement())
+  kodeRuangan       String             @unique
+  nama              String
+  tipe              TipeRuangan        @default(AULA)
+  gedung            String
+  lantai            String?
+  kapasitas         Int
+  statusOperasional StatusRuangan      @default(TERSEDIA)
+  deskripsi         String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  ruanganFasilitas  RuanganFasilitas[]
+  peminjamans       Peminjaman[]
+
+  @@index([tipe, statusOperasional])
+  @@map("ruangan")
+}
+
+model Fasilitas {
+  id               Int                @id @default(autoincrement())
+  kode             String             @unique
+  nama             String             @unique
+  deskripsi        String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  ruanganFasilitas RuanganFasilitas[]
+
+  @@map("fasilitas")
+}
+
+// Tabel penghubung Many-to-Many eksplisit: Ruangan <-> Fasilitas
+model RuanganFasilitas {
+  ruanganId   Int
+  fasilitasId Int
+  ruangan     Ruangan   @relation(fields: [ruanganId], references: [id], onDelete: Cascade)
+  fasilitas   Fasilitas @relation(fields: [fasilitasId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@id([ruanganId, fasilitasId])
+  @@map("ruangan_fasilitas")
+}
+
+// Tabel Induk: Permohonan Peminjaman Ruangan dan/atau Peralatan
+model Peminjaman {
+  id                Int                @id @default(autoincrement())
+  kodeBooking       String             @unique
+  namaKegiatan      String
+  organisasiPemohon String
+  penanggungJawab   String
+  kontak            String
+  ruanganId         Int?
+  ruangan           Ruangan?           @relation(fields: [ruanganId], references: [id], onDelete: Restrict)
+  jumlahPeserta     Int                @default(1)
+  waktuMulai        DateTime
+  waktuSelesai      DateTime
+  status            StatusPeminjaman   @default(DIAJUKAN)
+  catatanAdmin      String?
+  disetujuiPada     DateTime?
+  diambilPada       DateTime?
+  dikembalikanPada  DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  detailPeminjamans DetailPeminjaman[]
+  logAktivitas      LogAktivitas[]
+
+  @@index([status])
+  @@index([ruanganId, waktuMulai, waktuSelesai])
+  @@map("peminjaman")
+}
+
+// Tabel Detail (Induk-Detail dari Peminjaman & Many-to-Many Peminjaman <-> Peralatan)
+model DetailPeminjaman {
+  id                 Int        @id @default(autoincrement())
+  peminjamanId       Int
+  peminjaman         Peminjaman @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  peralatanId        Int
+  peralatan          Peralatan  @relation(fields: [peralatanId], references: [id], onDelete: Restrict)
+  jumlahPinjam       Int
+  jumlahKembaliBaik  Int        @default(0)
+  jumlahKembaliRusak Int        @default(0)
+  catatanKondisi     String?
+  createdAt          DateTime   @default(now())
+
+  @@unique([peminjamanId, peralatanId])
+  @@map("detail_peminjaman")
+}
+
+// Pencatatan Log Aktivitas setiap perubahan status dalam transaksi basis data
+model LogAktivitas {
+  id            Int               @id @default(autoincrement())
+  peminjamanId  Int
+  peminjaman    Peminjaman        @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  aksi          String
+  statusSebelum StatusPeminjaman?
+  statusSesudah StatusPeminjaman
+  keterangan    String
+  aktor         String            @default("Petugas BMA")
+  createdAt     DateTime          @default(now())
+
+  @@index([peminjamanId, createdAt])
+  @@map("log_aktivitas")
+}

@@ -1,0 +1,27 @@
+{
+  "name": "bma-campus-assets-backend",
+  "version": "1.0.0",
+  "description": "Backend API Express + Prisma untuk Sistem Peminjaman Ruangan & Sarpras Biro Manajemen Aset Kampus",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "seed": "node prisma/seed.js",
+    "test:scenarios": "node tests/scenarios.test.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1"
+  }
+}

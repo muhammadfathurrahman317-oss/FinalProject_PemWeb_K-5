@@ -1,0 +1,9 @@
+kodeRuangan,nama,tipe,gedung,lantai,kapasitas,statusOperasional,deskripsi
+RGN-001,Auditorium Utama Graha Kampus,AUDITORIUM,Gedung Graha Utama,Lantai 1,1200,TERSEDIA,"Auditorium terbesar untuk wisuda, kuliah umum internasional, dan seminar nasional"
+RGN-002,Aula Gedung Pusat (Rektorat),AULA,Gedung Rektorat,Lantai 2,400,TERSEDIA,"Aula serbaguna resmi untuk pelantikan, rapat senat terbuka, dan pameran"
+RGN-003,Auditorium Fakultas Teknologi,AUDITORIUM,Gedung Fakultas Teknologi,Lantai 3,350,TERSEDIA,"Auditorium akademik dengan tata kursi bertingkat dan ruang kontrol AV"
+RGN-004,Aula Student Center,AULA,Gedung Student Center,Lantai 1,500,TERSEDIA,"Aula kegiatan mahasiswa, pentas seni, expo UKM, dan kompetisi"
+RGN-005,Ruang Sidang Senat Utama,RUANG_SIDANG,Gedung Rektorat,Lantai 3,80,TERSEDIA,"Ruang rapat dan sidang formal bermeja konferensi untuk pimpinan dan tamu"
+RGN-006,Ruang Seminar Teater A,SEMINAR,Gedung Riset Terpadu,Lantai 2,150,TERSEDIA,"Ruang teater mini untuk workshop, diskusi panel, dan sidang terbuka"
+RGN-007,Ruang Seminar Teater B,SEMINAR,Gedung Riset Terpadu,Lantai 2,120,TERSEDIA,"Ruang seminar kolaboratif dilengkapi proyektor dan papan interaktif"
+RGN-008,Aula Serbaguna Timur,AULA,Gedung Pascasarjana,Lantai 1,250,PERAWATAN,"Aula serbaguna sedang dalam perawatan sistem tata suara dan AC"
