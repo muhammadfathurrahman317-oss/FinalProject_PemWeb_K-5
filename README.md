@@ -264,7 +264,7 @@ npm run test:scenarios
 | `verdyaa` | *(Isi NRP)* | **Database Schema, Seed & Master Asset CRUD:** Perancangan ERD, `schema.prisma` (8 tabel) & migrasi, dataset CSV, `prisma/seed.js`, CRUD API & UI Master (`ruangan.js`, `fasilitas.js`, `peralatan.js`, `kategori.js`, `RuanganPage.jsx`, `PeralatanPage.jsx`) |
 | `Rehangg26` | *(Isi NRP)* | **Booking Form, PDF Upload & Detail Lifecycle:** `pdfUpload.js` (upload PDF `multer` + validasi `%PDF-`), `validation.js` (Zod), `routes/peminjaman.js`, `PeminjamanFormPage.jsx`, `PeminjamanDetailPage.jsx`, modal konfirmasi & pengembalian |
 | `bomasahya` | *(Isi NRP)* | **Dashboard Analytics, Calendar & Filtering:** `routes/dashboard.js` (`trenBulanan` & agregasi lintas pagination), `DashboardPage.jsx`, `PixelMatrixChart.jsx`, `KalenderPage.jsx`, `PeminjamanListPage.jsx` (sinkronisasi URL filter) |
-| *(Anggota 5 — isi GitHub)* | *(Isi NRP)* | **UI Design System, Navigation, Testing & Docs:** `Layout.jsx`, `LandingPage.jsx`, `LoginPage.jsx`, komponen UI monochrome, `tests/businessFlow.test.js`, `tests/scenarios.test.js`, `README.md` & screenshot demo |
+| `sebastianpjtn-ux` | *(Isi NRP)* | **UI Design System, Navigation, Testing & Docs:** `Layout.jsx`, `LandingPage.jsx`, `LoginPage.jsx`, komponen UI monochrome, `tests/businessFlow.test.js`, `tests/scenarios.test.js`, `README.md` & screenshot demo |
 
 ---
 
